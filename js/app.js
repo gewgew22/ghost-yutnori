@@ -251,7 +251,57 @@ playerCountBar.addEventListener('click', (e) => {
   renderSetupScreen();
 });
 
+// Ensure all 4 slots always hold unique characters in P1 -> P4 priority order
+function ensureUniqueSlotCharacters() {
+  const used = new Set();
+  for (let i = 0; i < setupState.slots.length; i++) {
+    const slot = setupState.slots[i];
+    if (!CHARACTERS[slot.charId] || used.has(slot.charId)) {
+      const available = CHARACTER_LIST.find((cid) => !used.has(cid));
+      if (available) {
+        slot.charId = available;
+      }
+    }
+    used.add(slot.charId);
+  }
+}
+
+function getHigherPriorityClaimMap(slotIdx) {
+  const claimedBy = new Map();
+  for (let prev = 0; prev < slotIdx; prev++) {
+    claimedBy.set(setupState.slots[prev].charId, prev);
+  }
+  return claimedBy;
+}
+
+function selectSlotCharacter(slotIdx, targetCharId) {
+  if (!CHARACTERS[targetCharId]) return false;
+
+  // Higher-priority players (0 .. slotIdx-1) keep their picks; lower players cannot steal them
+  const claimedByHigher = getHigherPriorityClaimMap(slotIdx);
+  if (claimedByHigher.has(targetCharId)) {
+    return false;
+  }
+
+  const prevCharId = setupState.slots[slotIdx].charId;
+  if (prevCharId === targetCharId) return true;
+
+  // If a lower-priority player currently holds targetCharId, swap them to prevCharId
+  for (let next = slotIdx + 1; next < setupState.slots.length; next++) {
+    if (setupState.slots[next].charId === targetCharId) {
+      setupState.slots[next].charId = prevCharId;
+      break;
+    }
+  }
+
+  setupState.slots[slotIdx].charId = targetCharId;
+  ensureUniqueSlotCharacters();
+  return true;
+}
+
 function renderSetupScreen() {
+  ensureUniqueSlotCharacters();
+
   modeBtnNormal.classList.toggle('selected', setupState.mode === 'normal');
   modeBtnHardcore.classList.toggle('selected', setupState.mode === 'hardcore');
   modeBtnHardcore.classList.toggle('hardcore', setupState.mode === 'hardcore');
@@ -272,12 +322,17 @@ function renderSetupScreen() {
     const slot = setupState.slots[i];
     const charDef = CHARACTERS[slot.charId];
     const isHardcore = setupState.mode === 'hardcore';
+    const claimedByHigher = getHigherPriorityClaimMap(i);
+    const isLastRemainingSlot = i === CHARACTER_LIST.length - 1;
 
     const card = document.createElement('div');
     card.className = 'player-slot-card';
     card.innerHTML = `
       <div class="slot-top">
-        <span class="slot-badge" style="background: ${charDef.color};">P${i + 1}</span>
+        <div class="slot-badge-group">
+          <span class="slot-badge" style="background: ${charDef.color};">P${i + 1}</span>
+          ${isLastRemainingSlot ? '<span class="slot-auto-tag">남은 캐릭터</span>' : ''}
+        </div>
         <button type="button" class="ai-toggle ${slot.isAI ? 'is-ai' : ''}" data-slot="${i}">
           <span class="material-symbols-rounded" style="font-size: 16px;">${slot.isAI ? 'smart_toy' : 'person'}</span>
           <span>${slot.isAI ? 'AI 봇' : '직접 조작'}</span>
@@ -289,8 +344,18 @@ function renderSetupScreen() {
           const c = CHARACTERS[cid];
           const img = isHardcore ? c.imgHardcore : c.imgNormal;
           const label = isHardcore ? c.nameHardcore : c.nameNormal;
+          const takenByIdx = claimedByHigher.has(cid) ? claimedByHigher.get(cid) : null;
+          const isTaken = takenByIdx !== null;
+          const isSelected = slot.charId === cid;
           return `
-            <button type="button" class="char-thumb-btn ${slot.charId === cid ? 'selected' : ''}" data-slot="${i}" data-char="${cid}">
+            <button
+              type="button"
+              class="char-thumb-btn ${isSelected ? 'selected' : ''} ${isTaken ? 'taken' : ''}"
+              data-slot="${i}"
+              data-char="${cid}"
+              ${isTaken ? `disabled title="P${takenByIdx + 1}이(가) 먼저 선택한 캐릭터입니다"` : ''}
+            >
+              ${isTaken ? `<em class="char-taken-tag">P${takenByIdx + 1}</em>` : ''}
               <img src="${img}" alt="${label}" />
               <span>${label}</span>
             </button>
@@ -319,10 +384,11 @@ playersSetupGrid.addEventListener('click', (e) => {
   }
 
   const charBtn = e.target.closest('.char-thumb-btn');
-  if (charBtn) {
+  if (charBtn && !charBtn.disabled) {
     const idx = Number(charBtn.dataset.slot);
-    setupState.slots[idx].charId = charBtn.dataset.char;
-    renderSetupScreen();
+    if (selectSlotCharacter(idx, charBtn.dataset.char)) {
+      renderSetupScreen();
+    }
   }
 });
 
@@ -371,6 +437,7 @@ function startNewGame() {
   clearTimeout(aiTimer);
   isAnimating = false;
   selectedPieceId = null;
+  ensureUniqueSlotCharacters();
 
   const activePlayers = setupState.slots.slice(0, setupState.playerCount).map((s, idx) => ({
     name: s.name.trim() || `플레이어 ${idx + 1}`,
