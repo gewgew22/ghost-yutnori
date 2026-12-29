@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- Fixed Glass Header -->
+  <!-- Fixed Glass Header (Dark Only) -->
   <header class="top-header">
     <div class="brand" id="btn-home-brand" title="모드 선택 화면으로">
       <div class="brand-icon">
@@ -30,9 +30,6 @@
       </button>
       <button class="btn btn-icon" id="btn-mute" title="효과음 켜기/끄기" aria-label="효과음 토글">
         <span class="material-symbols-rounded" id="icon-mute">volume_up</span>
-      </button>
-      <button class="btn btn-icon" id="btn-theme" title="라이트/다크 모드 전환" aria-label="테마 전환">
-        <span class="material-symbols-rounded" id="icon-theme">dark_mode</span>
       </button>
     </div>
   </header>
@@ -60,58 +57,66 @@
       </div>
     </section>
 
-    <!-- Screen 2: 2~4P Lobby / Character Select -->
+    <!-- Screen 2: 2~4P Lobby / Character Select with Day/Night Blurred Background -->
     <section class="screen setup-screen" id="screen-setup">
-      <div class="section-card">
-        <div class="section-header">
-          <div class="section-title">
-            <span class="material-symbols-rounded">tune</span>
-            <span>게임 모드 &amp; 인원 설정 (최대 4인 턴 교대)</span>
-          </div>
-          <div class="player-count-bar" id="player-count-bar">
-            <button type="button" class="count-pill active" data-count="2">2인</button>
-            <button type="button" class="count-pill" data-count="3">3인</button>
-            <button type="button" class="count-pill" data-count="4">4인</button>
-          </div>
-        </div>
-
-        <div class="mode-grid">
-          <button type="button" class="mode-option selected" data-mode="normal" id="mode-btn-normal">
-            <div class="mode-option-head">
-              <h3>일반 모드 (이승의 윷놀이)</h3>
-              <span class="material-symbols-rounded" style="color: var(--primary);">verified</span>
-            </div>
-            <p>전통 윷놀이 규칙(지름길, 빽도, 업기, 잡기 추가 턴)으로 승부합니다.</p>
-          </button>
-          <button type="button" class="mode-option" data-mode="hardcore" id="mode-btn-hardcore">
-            <div class="mode-option-head">
-              <h3>하드코어 모드 (저승의 윷놀이)</h3>
-              <span class="material-symbols-rounded" style="color: var(--error);">local_fire_department</span>
-            </div>
-            <p>도깨비2·구미호2·저승사자2·처녀귀신2의 각성 스킬과 영구 표식·압박이 발동합니다.</p>
-          </button>
-        </div>
+      <div class="lobby-bg-layer" aria-hidden="true">
+        <div class="lobby-bg-img lobby-bg-day" id="lobby-bg-day"></div>
+        <div class="lobby-bg-img lobby-bg-night" id="lobby-bg-night"></div>
+        <div class="lobby-bg-scrim"></div>
       </div>
 
-      <div class="section-card">
-        <div class="section-header">
-          <div class="section-title">
-            <span class="material-symbols-rounded">diversity_3</span>
-            <span>참가자 및 캐릭터 선택</span>
+      <div class="setup-inner">
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-title">
+              <span class="material-symbols-rounded">tune</span>
+              <span>게임 모드 &amp; 인원 설정 (최대 4인 턴 교대)</span>
+            </div>
+            <div class="player-count-bar" id="player-count-bar">
+              <button type="button" class="count-pill active" data-count="2">2인</button>
+              <button type="button" class="count-pill" data-count="3">3인</button>
+              <button type="button" class="count-pill" data-count="4">4인</button>
+            </div>
+          </div>
+
+          <div class="mode-grid">
+            <button type="button" class="mode-option selected" data-mode="normal" id="mode-btn-normal">
+              <div class="mode-option-head">
+                <h3>일반 모드 (이승의 윷놀이)</h3>
+                <span class="material-symbols-rounded" style="color: var(--accent-1);">verified</span>
+              </div>
+              <p>전통 윷놀이 규칙(지름길, 빽도, 업기, 잡기 추가 턴)으로 승부합니다.</p>
+            </button>
+            <button type="button" class="mode-option" data-mode="hardcore" id="mode-btn-hardcore">
+              <div class="mode-option-head">
+                <h3>하드코어 모드 (저승의 윷놀이)</h3>
+                <span class="material-symbols-rounded" style="color: var(--error);">local_fire_department</span>
+              </div>
+              <p>도깨비2·구미호2·저승사자2·처녀귀신2의 각성 스킬과 영구 표식·압박이 발동합니다.</p>
+            </button>
           </div>
         </div>
-        <div class="players-setup-grid" id="players-setup-grid"></div>
-      </div>
 
-      <div class="setup-footer">
-        <button type="button" class="btn btn-secondary btn-lg" id="btn-back-intro">
-          <span class="material-symbols-rounded">arrow_back</span>
-          <span>모드 화면</span>
-        </button>
-        <button type="button" class="btn btn-primary btn-lg" id="btn-start-game">
-          <span class="material-symbols-rounded">sports_esports</span>
-          <span>윷판 입장하기</span>
-        </button>
+        <div class="section-card">
+          <div class="section-header">
+            <div class="section-title">
+              <span class="material-symbols-rounded">diversity_3</span>
+              <span>참가자 및 캐릭터 선택</span>
+            </div>
+          </div>
+          <div class="players-setup-grid" id="players-setup-grid"></div>
+        </div>
+
+        <div class="setup-footer">
+          <button type="button" class="btn btn-secondary btn-lg" id="btn-back-intro">
+            <span class="material-symbols-rounded">arrow_back</span>
+            <span>모드 화면</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-lg" id="btn-start-game">
+            <span class="material-symbols-rounded">sports_esports</span>
+            <span>윷판 입장하기</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -132,8 +137,9 @@
             <span class="turn-num-tag" id="turn-counter-badge">1턴</span>
           </div>
 
-          <!-- Interactive 29-Node Stone Overlay & Piece Tokens -->
+          <!-- Interactive 29-Node Stone Overlay, Particles & Full-Body Piece Sprites -->
           <div class="board-nodes-layer" id="board-nodes-layer"></div>
+          <div class="board-particles-layer" id="board-particles-layer"></div>
           <div class="board-pieces-layer" id="board-pieces-layer"></div>
 
           <!-- Finish Goal Button Overlay -->

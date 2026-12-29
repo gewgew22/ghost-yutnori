@@ -84,14 +84,16 @@ export const GUMIHO_ADJACENT = {
   geol: ['gae'],
 };
 
-// Realistic Korean Yut probabilities (4 sticks, flat side ~60% weighted)
+// Exact 16-part Yut probability table:
+// Do 18.75% (3/16), Gae 37.5% (6/16), Geol 25% (4/16),
+// Yut 6.25% (1/16), Mo 6.25% (1/16), Backdo 6.25% (1/16)
 const YUT_PROBABILITY_TABLE = [
-  { id: 'backdo', weight: 6 },
-  { id: 'do',     weight: 19 },
-  { id: 'gae',    weight: 34 },
-  { id: 'geol',   weight: 25 },
-  { id: 'yut',    weight: 11 },
-  { id: 'mo',     weight: 5 },
+  { id: 'backdo', weight: 1 },
+  { id: 'do',     weight: 3 },
+  { id: 'gae',    weight: 6 },
+  { id: 'geol',   weight: 4 },
+  { id: 'yut',    weight: 1 },
+  { id: 'mo',     weight: 1 },
 ];
 
 export function rollRandomYut() {

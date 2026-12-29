@@ -36,25 +36,9 @@ document.addEventListener('keydown', (event) => {
 });
 
 /* =========================================================
-   2. Theme Management (Light Default, Persisted in localStorage)
+   2. Dark Mode Only (Fixed)
    ========================================================= */
-const themeBtn = document.getElementById('btn-theme');
-const themeIcon = document.getElementById('icon-theme');
-
-function applyTheme(theme) {
-  document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem('yutnori_theme', theme);
-  themeIcon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
-}
-
-const savedTheme = localStorage.getItem('yutnori_theme') || 'light';
-applyTheme(savedTheme);
-
-themeBtn.addEventListener('click', () => {
-  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-  applyTheme(next);
-  showToast(next === 'dark' ? '다크 모드로 전환했습니다.' : '라이트 모드로 전환했습니다.', 'info', 'palette');
-});
+document.documentElement.setAttribute('data-theme', 'dark');
 
 /* =========================================================
    3. Sound Toggle
@@ -244,6 +228,8 @@ const setupState = {
 
 const modeBtnNormal = document.getElementById('mode-btn-normal');
 const modeBtnHardcore = document.getElementById('mode-btn-hardcore');
+const lobbyBgDay = document.getElementById('lobby-bg-day');
+const lobbyBgNight = document.getElementById('lobby-bg-night');
 const playerCountBar = document.getElementById('player-count-bar');
 const playersSetupGrid = document.getElementById('players-setup-grid');
 
@@ -268,6 +254,10 @@ function renderSetupScreen() {
   modeBtnNormal.classList.toggle('selected', setupState.mode === 'normal');
   modeBtnHardcore.classList.toggle('selected', setupState.mode === 'hardcore');
   modeBtnHardcore.classList.toggle('hardcore', setupState.mode === 'hardcore');
+
+  // Switch blurred lobby day/night background
+  lobbyBgDay.classList.toggle('active', setupState.mode === 'normal');
+  lobbyBgNight.classList.toggle('active', setupState.mode === 'hardcore');
 
   headerModeBadge.textContent = setupState.mode === 'hardcore' ? '하드코어 설정' : '일반 설정';
   headerModeBadge.className = `brand-badge ${setupState.mode === 'hardcore' ? 'hardcore' : ''}`;
@@ -349,10 +339,12 @@ let engine = null;
 let selectedPieceId = null;
 let isAnimating = false;
 let aiTimer = null;
+let lastLandedKey = null;
 
 const boardBgNormal = document.getElementById('board-bg-normal');
 const boardBgHardcore = document.getElementById('board-bg-hardcore');
 const boardNodesLayer = document.getElementById('board-nodes-layer');
+const boardParticlesLayer = document.getElementById('board-particles-layer');
 const boardPiecesLayer = document.getElementById('board-pieces-layer');
 const btnFinishGoal = document.getElementById('btn-finish-goal');
 const playersPanel = document.getElementById('players-panel');
@@ -584,16 +576,85 @@ function autoHighlightSingleOption() {
   }
 }
 
+function spawnLandingParticles(nodeId, teamColor, isHardcore) {
+  if (!boardParticlesLayer || nodeId === HOME || nodeId === FINISH) return;
+  const node = BOARD_NODES[nodeId];
+  if (!node) return;
+
+  // Shockwave ring(s) right at character's feet
+  const ringCount = isHardcore ? 2 : 1;
+  for (let r = 0; r < ringCount; r++) {
+    setTimeout(() => {
+      const wave = document.createElement('span');
+      wave.className = `landing-shockwave ${isHardcore ? 'hardcore' : ''}`;
+      wave.style.left = `${node.x}%`;
+      wave.style.top = `${node.y}%`;
+      wave.style.setProperty('--pcolor', r === 0 ? teamColor : '#FDE047');
+      boardParticlesLayer.appendChild(wave);
+      setTimeout(() => wave.remove(), 700);
+    }, r * 95);
+  }
+
+  // Burst particles radiating around feet
+  const count = isHardcore ? 30 : 16;
+  const palette = isHardcore
+    ? [teamColor, '#F87171', '#FDE047', '#38BDF8', '#FFFFFF']
+    : [teamColor, '#FDE68A', '#E0F2FE', '#FFFFFF'];
+
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('span');
+    p.className = `landing-particle ${isHardcore ? 'hardcore' : ''}`;
+
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+    const dist = isHardcore
+      ? 26 + Math.random() * 52
+      : 16 + Math.random() * 28;
+    const dx = Math.cos(angle) * dist;
+    // Slight upward bias so sparks leap around feet
+    const dy = Math.sin(angle) * (dist * 0.62) - (isHardcore ? 14 : 6);
+    const size = isHardcore
+      ? 4.5 + Math.random() * 5.5
+      : 3 + Math.random() * 3.5;
+    const dur = isHardcore
+      ? 480 + Math.random() * 320
+      : 420 + Math.random() * 220;
+    const color = palette[Math.floor(Math.random() * palette.length)];
+
+    p.style.left = `${node.x}%`;
+    p.style.top = `${node.y}%`;
+    p.style.width = `${size}px`;
+    p.style.height = `${size}px`;
+    p.style.background = color;
+    p.style.setProperty('--pcolor', color);
+    p.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+    p.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+    p.style.setProperty('--dur', `${Math.round(dur)}ms`);
+
+    boardParticlesLayer.appendChild(p);
+    setTimeout(() => p.remove(), dur + 60);
+  }
+}
+
 async function performMove(pieceId) {
   if (!engine || isAnimating || engine.phase !== 'MOVE') return;
   isAnimating = true;
 
+  const movingPlayer = engine.currentPlayer;
   const events = engine.executeMove(pieceId, engine.selectedThrowUid);
   selectedPieceId = null;
 
   if (!events) {
     isAnimating = false;
     return;
+  }
+
+  // Landing bounce & foot particle burst
+  if (!events.zeroSuppressed && events.destination !== null && events.destination !== FINISH) {
+    lastLandedKey = `${movingPlayer.id}-${events.destination}`;
+    spawnLandingParticles(events.destination, movingPlayer.color, engine.mode === 'hardcore');
+    setTimeout(() => {
+      lastLandedKey = null;
+    }, 380);
   }
 
   // Play feedback sounds & toasts
@@ -953,13 +1014,14 @@ function renderBoardNodesAndPieces() {
       const isSelectable = group.some((g) => selectablePieceIds.has(g.id));
       const isSelected = group.some((g) => g.id === selectedPieceId);
 
+      const isJustLanded = lastLandedKey === `${player.id}-${nodeId}`;
       const token = document.createElement('div');
-      token.className = `piece-token ${isSelectable ? 'selectable' : ''} ${isSelected ? 'selected-piece' : ''}`;
+      token.className = `piece-token ${isSelectable ? 'selectable' : ''} ${isSelected ? 'selected-piece' : ''} ${isJustLanded ? 'just-landed' : ''}`;
       token.style.left = `${node.x}%`;
       token.style.top = `${node.y}%`;
-      token.style.borderColor = player.color;
 
       token.innerHTML = `
+        <span class="piece-foot-ring" style="--team-color: ${player.color};"></span>
         <img src="${player.avatar}" alt="${player.charName}" />
         ${group.length > 1 ? `<span class="stack-count-badge">×${group.length}</span>` : ''}
       `;

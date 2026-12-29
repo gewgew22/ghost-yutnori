@@ -4,8 +4,8 @@
   "description": "일반 모드와 도깨비2·구미호2·저승사자2·처녀귀신2 하드코어 스킬이 펼쳐지는 2~4인 로컬 윷놀이 게임",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F1F6FA",
-  "theme_color": "#0284C7",
+  "background_color": "#0F172A",
+  "theme_color": "#6366F1",
   "icons": [
     {
       "src": "assets/characters/dokkaebi2.webp",
