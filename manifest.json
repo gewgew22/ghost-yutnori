@@ -1,0 +1,16 @@
+{
+  "name": "도깨비 윷놀이 - 일반 & 하드코어",
+  "short_name": "도깨비 윷놀이",
+  "description": "일반 모드와 도깨비2·구미호2·저승사자2·처녀귀신2 하드코어 스킬이 펼쳐지는 2~4인 로컬 윷놀이 게임",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F1F6FA",
+  "theme_color": "#0284C7",
+  "icons": [
+    {
+      "src": "assets/characters/dokkaebi2.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}
