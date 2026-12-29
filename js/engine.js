@@ -69,12 +69,12 @@ export const CHARACTERS = {
 export const CHARACTER_LIST = ['dokkaebi', 'gumiho', 'grimreaper', 'ghost'];
 
 export const YUT_RESULTS = {
-  backdo: { id: 'backdo', name: '빽도', steps: -1, bonus: false, video: 'assets/motion/backdo.mp4' },
-  do:     { id: 'do',     name: '도',   steps: 1,  bonus: false, video: 'assets/motion/do.mp4' },
-  gae:    { id: 'gae',    name: '개',   steps: 2,  bonus: false, video: 'assets/motion/gae.mp4' },
-  geol:   { id: 'geol',   name: '걸',   steps: 3,  bonus: false, video: 'assets/motion/geol.mp4' },
-  yut:    { id: 'yut',    name: '윷',   steps: 4,  bonus: true,  video: 'assets/motion/yut.mp4' },
-  mo:     { id: 'mo',     name: '모',   steps: 5,  bonus: true,  video: 'assets/motion/mo.mp4' },
+  backdo: { id: 'backdo', name: '빽도', steps: -1, bonus: false, motion: 'assets/motion/backdo.webp', duration: 1920 },
+  do:     { id: 'do',     name: '도',   steps: 1,  bonus: false, motion: 'assets/motion/do.webp',     duration: 1920 },
+  gae:    { id: 'gae',    name: '개',   steps: 2,  bonus: false, motion: 'assets/motion/gae.webp',    duration: 1920 },
+  geol:   { id: 'geol',   name: '걸',   steps: 3,  bonus: false, motion: 'assets/motion/geol.webp',   duration: 1920 },
+  yut:    { id: 'yut',    name: '윷',   steps: 4,  bonus: true,  motion: 'assets/motion/yut.webp',    duration: 1920 },
+  mo:     { id: 'mo',     name: '모',   steps: 5,  bonus: true,  motion: 'assets/motion/mo.webp',     duration: 1920 },
 };
 
 // Adjacent targets for Gumiho2 skill (within Do / Gae / Geol)

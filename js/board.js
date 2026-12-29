@@ -70,6 +70,18 @@ export const BOARD_EDGES = [
 ];
 
 /**
+ * Nodes where character sprites should face right (horizontally flipped)
+ * so they appear to head back toward the start/goal node (0).
+ * Includes:
+ * - Top-left corner (10), left edge (11..14), bottom-left corner (15), bottom edge (16..19)
+ * - Diagonal from top-left through center to start/goal (25, 26, 22, 27, 28)
+ */
+export const REVERSE_FACING_NODES = new Set([
+  10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+  22, 25, 26, 27, 28,
+]);
+
+/**
  * Determine the next node for 1 forward step.
  * @param {number} curr - current node ID (HOME or 0..28)
  * @param {number|null} prev - previous node ID just visited during this move (null if starting from curr)

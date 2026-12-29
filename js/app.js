@@ -1,9 +1,10 @@
 // Main UI Controller for 도깨비 윷놀이 (2~4P Local Turn Play + AI, Normal & Hardcore)
 
-import { BOARD_NODES, BOARD_EDGES, HOME, FINISH } from './board.js';
+import { BOARD_NODES, BOARD_EDGES, REVERSE_FACING_NODES, HOME, FINISH } from './board.js';
 import {
   CHARACTERS,
   CHARACTER_LIST,
+  YUT_RESULTS,
   YutGameEngine,
 } from './engine.js';
 import {
@@ -427,16 +428,53 @@ document.getElementById('btn-leave-game').addEventListener('click', () => {
 });
 
 /* =========================================================
-   8. 420px Yut Motion Video Overlay
+   8. 420x236 Animated WebP Yut Motion Overlay
    ========================================================= */
 const motionOverlay = document.getElementById('motion-overlay');
-const motionVideo = document.getElementById('motion-video');
+const motionImage = document.getElementById('motion-image');
 const motionResultTitle = document.getElementById('motion-result-title');
 const motionResultSub = document.getElementById('motion-result-sub');
 const btnSkipMotion = document.getElementById('btn-skip-motion');
 
+const motionBlobCache = new Map();
+let activeMotionObjectUrl = null;
 let motionResolve = null;
 let motionTimeout = null;
+let motionFallbackTimeout = null;
+
+// Preload all 6 animated WebP files into memory blobs so playback starts instantly at frame 0
+Object.values(YUT_RESULTS).forEach((res) => {
+  if (!res.motion) return;
+  fetch(res.motion)
+    .then((r) => (r.ok ? r.blob() : null))
+    .then((blob) => {
+      if (blob) motionBlobCache.set(res.id, blob);
+    })
+    .catch(() => {
+      // Ignore preload errors (e.g. file:// origin); fallback URL will be used
+    });
+});
+
+function clearActiveMotionObjectUrl() {
+  if (activeMotionObjectUrl) {
+    URL.revokeObjectURL(activeMotionObjectUrl);
+    activeMotionObjectUrl = null;
+  }
+}
+
+function finishCurrentMotion() {
+  if (!motionResolve) return;
+  clearTimeout(motionTimeout);
+  clearTimeout(motionFallbackTimeout);
+  motionImage.onload = null;
+  motionImage.onerror = null;
+  motionOverlay.classList.remove('open');
+  motionImage.removeAttribute('src');
+  clearActiveMotionObjectUrl();
+  const r = motionResolve;
+  motionResolve = null;
+  r();
+}
 
 function playYutMotion(result) {
   return new Promise((resolve) => {
@@ -445,45 +483,44 @@ function playYutMotion(result) {
     const stepText = result.steps > 0 ? `${result.steps}칸 전진` : '1칸 뒤로';
     motionResultSub.textContent = result.bonus ? `${stepText} · 한 번 더!` : stepText;
 
-    motionVideo.src = result.video;
-    motionVideo.currentTime = 0;
+    const animDuration = result.duration || 1920;
+    const holdAfterEndMs = 420; // Brief pause on final frame so result sticks are clearly visible
+    const totalPlayMs = animDuration + holdAfterEndMs;
+
+    clearTimeout(motionTimeout);
+    clearTimeout(motionFallbackTimeout);
+    clearActiveMotionObjectUrl();
+
+    const startCompletionTimer = () => {
+      clearTimeout(motionTimeout);
+      motionTimeout = setTimeout(finishCurrentMotion, totalPlayMs);
+    };
+
+    motionImage.onload = startCompletionTimer;
+    motionImage.onerror = () => {
+      clearTimeout(motionTimeout);
+      motionTimeout = setTimeout(finishCurrentMotion, 900);
+    };
+
+    // Fresh Object URL (or cache-busted path) guarantees loop=1 WebP restarts from frame 0
+    const cachedBlob = motionBlobCache.get(result.id);
+    if (cachedBlob) {
+      activeMotionObjectUrl = URL.createObjectURL(cachedBlob);
+      motionImage.src = activeMotionObjectUrl;
+    } else {
+      motionImage.src = `${result.motion}?t=${Date.now()}`;
+    }
+
     motionOverlay.classList.add('open');
     sound.playThrow();
 
-    const finish = () => {
-      if (!motionResolve) return;
-      clearTimeout(motionTimeout);
-      motionOverlay.classList.remove('open');
-      motionVideo.pause();
-      const r = motionResolve;
-      motionResolve = null;
-      r();
-    };
-
-    motionVideo.onended = finish;
-    motionVideo.onerror = () => {
-      setTimeout(finish, 900);
-    };
-
-    motionVideo.play().catch(() => {
-      // Fallback if autoplay is blocked
-      setTimeout(finish, 950);
-    });
-
-    // Safety max duration so gameplay never hangs
-    motionTimeout = setTimeout(finish, 2600);
+    // Safety ceiling in case onload never fires
+    motionFallbackTimeout = setTimeout(finishCurrentMotion, totalPlayMs + 1500);
   });
 }
 
 btnSkipMotion.addEventListener('click', () => {
-  if (motionResolve) {
-    clearTimeout(motionTimeout);
-    motionOverlay.classList.remove('open');
-    motionVideo.pause();
-    const r = motionResolve;
-    motionResolve = null;
-    r();
-  }
+  finishCurrentMotion();
 });
 
 /* =========================================================
@@ -1015,8 +1052,9 @@ function renderBoardNodesAndPieces() {
       const isSelected = group.some((g) => g.id === selectedPieceId);
 
       const isJustLanded = lastLandedKey === `${player.id}-${nodeId}`;
+      const isFaceRight = REVERSE_FACING_NODES.has(nodeId);
       const token = document.createElement('div');
-      token.className = `piece-token ${isSelectable ? 'selectable' : ''} ${isSelected ? 'selected-piece' : ''} ${isJustLanded ? 'just-landed' : ''}`;
+      token.className = `piece-token ${isFaceRight ? 'face-right' : ''} ${isSelectable ? 'selectable' : ''} ${isSelected ? 'selected-piece' : ''} ${isJustLanded ? 'just-landed' : ''}`;
       token.style.left = `${node.x}%`;
       token.style.top = `${node.y}%`;
 
