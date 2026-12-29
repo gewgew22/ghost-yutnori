@@ -408,11 +408,11 @@ html, body {
 }
 
 .lobby-bg-day {
-  background-image: url('../assets/bg/bg1.webp');
+  background-image: url('../assets/bg/lobby_day.webp');
 }
 
 .lobby-bg-night {
-  background-image: url('../assets/bg/bg2.webp');
+  background-image: url('../assets/bg/lobby_night.webp');
 }
 
 .lobby-bg-scrim {
