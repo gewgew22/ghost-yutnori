@@ -563,13 +563,7 @@ btnDeployPiece.addEventListener('click', () => {
   const options = engine.getMovableOptions();
   const homeOpt = options.find((o) => !o.isZeroSkip && o.piece.node === HOME);
   if (!homeOpt) return;
-  if (selectedPieceId === homeOpt.piece.id) {
-    performMove(homeOpt.piece.id);
-  } else {
-    selectedPieceId = homeOpt.piece.id;
-    renderGame();
-    showToast('초록색 목적지 칸을 클릭하거나 버튼을 한 번 더 누르면 출발합니다.', 'info', 'touch_app');
-  }
+  performMove(homeOpt.piece.id);
 });
 
 btnZeroSkip.addEventListener('click', () => {

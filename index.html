@@ -118,28 +118,30 @@
     <!-- Screen 3: Fullscreen 16:9 In-Game Stage (bg1.webp / bg2.webp) -->
     <section class="screen game-screen" id="screen-game">
       <div class="stage-frame game-stage" id="game-stage">
-        <img class="stage-bg-img" id="board-bg-normal" src="assets/bg/bg1.webp" alt="선계 윷놀이 일반 보드" />
-        <img class="stage-bg-img" id="board-bg-hardcore" src="assets/bg/bg2.webp" alt="선계 윷놀이 하드코어 보드" style="display: none;" />
+        <div class="board-canvas-layer" id="board-canvas-layer">
+          <img class="stage-bg-img" id="board-bg-normal" src="assets/bg/bg1.webp" alt="선계 윷놀이 일반 보드" />
+          <img class="stage-bg-img" id="board-bg-hardcore" src="assets/bg/bg2.webp" alt="선계 윷놀이 하드코어 보드" style="display: none;" />
 
-        <!-- Top-Left Floating Turn Pill on the Board -->
-        <div class="board-turn-hud" id="board-turn-hud">
-          <span class="turn-banner-dot" id="turn-banner-dot"></span>
-          <div>
-            <div class="turn-banner-text" id="turn-banner-text">플레이어 1의 차례</div>
-            <div class="turn-phase-hint" id="turn-phase-hint">윷을 던져주세요.</div>
+          <!-- Top-Left Floating Turn Pill on the Board -->
+          <div class="board-turn-hud" id="board-turn-hud">
+            <span class="turn-banner-dot" id="turn-banner-dot"></span>
+            <div>
+              <div class="turn-banner-text" id="turn-banner-text">플레이어 1의 차례</div>
+              <div class="turn-phase-hint" id="turn-phase-hint">윷을 던져주세요.</div>
+            </div>
+            <span class="turn-num-tag" id="turn-counter-badge">1턴</span>
           </div>
-          <span class="turn-num-tag" id="turn-counter-badge">1턴</span>
+
+          <!-- Interactive 29-Node Stone Overlay & Piece Tokens -->
+          <div class="board-nodes-layer" id="board-nodes-layer"></div>
+          <div class="board-pieces-layer" id="board-pieces-layer"></div>
+
+          <!-- Finish Goal Button Overlay -->
+          <button type="button" class="finish-goal-btn" id="btn-finish-goal" style="display: none;">
+            <span class="material-symbols-rounded">flag</span>
+            <span>완주하기!</span>
+          </button>
         </div>
-
-        <!-- Interactive 29-Node Stone Overlay & Piece Tokens -->
-        <div class="board-nodes-layer" id="board-nodes-layer"></div>
-        <div class="board-pieces-layer" id="board-pieces-layer"></div>
-
-        <!-- Finish Goal Button Overlay -->
-        <button type="button" class="finish-goal-btn" id="btn-finish-goal" style="display: none;">
-          <span class="material-symbols-rounded">flag</span>
-          <span>완주하기!</span>
-        </button>
 
         <!-- Right Docked Game HUD inside the Artwork's Dark Frame (80.5% ~ 99%) -->
         <aside class="stage-sidebar" id="stage-sidebar">

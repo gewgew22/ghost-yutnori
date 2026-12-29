@@ -652,6 +652,14 @@ html, body {
 /* =========================================================
    Screen 3: In-Game 16:9 Stage (bg1.webp / bg2.webp)
    ========================================================= */
+.board-canvas-layer {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
 .board-turn-hud {
   position: absolute;
   top: 2.2%;
@@ -795,14 +803,15 @@ html, body {
 /* Character Piece Tokens sitting on the 3D Stones */
 .piece-token {
   position: absolute;
-  transform: translate(-50%, -62%);
-  width: 5.6%;
+  transform: translate(-50%, -50%);
+  width: 5.8%;
   aspect-ratio: 1 / 1;
   border-radius: 50%;
   border: 3px solid #FFFFFF;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
   pointer-events: auto;
   cursor: default;
+  z-index: 12;
   transition: left 280ms cubic-bezier(0.22, 1, 0.36, 1),
               top 280ms cubic-bezier(0.22, 1, 0.36, 1),
               transform var(--transition);
@@ -819,22 +828,22 @@ html, body {
 .piece-token.selectable {
   cursor: pointer;
   animation: piecePulse 1.05s ease-in-out infinite;
-  z-index: 9;
+  z-index: 14;
 }
 
 .piece-token.selectable:hover {
-  transform: translate(-50%, -68%) scale(1.16);
+  transform: translate(-50%, -56%) scale(1.16);
 }
 
 .piece-token.selected-piece {
-  transform: translate(-50%, -70%) scale(1.22);
+  transform: translate(-50%, -58%) scale(1.22);
   box-shadow: 0 0 0 4px #FDE047, 0 10px 22px rgba(0, 0, 0, 0.65);
-  z-index: 12;
+  z-index: 16;
 }
 
 @keyframes piecePulse {
-  0%, 100% { transform: translate(-50%, -62%) scale(1); }
-  50% { transform: translate(-50%, -68%) scale(1.1); }
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -56%) scale(1.1); }
 }
 
 .stack-count-badge {
@@ -1391,11 +1400,12 @@ html, body {
     border: none;
     box-shadow: none;
   }
-  .game-stage .stage-bg-img {
-    position: relative;
+  .board-canvas-layer {
     width: 100%;
     aspect-ratio: 16 / 9;
     border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border);
   }
   .stage-sidebar {
     position: relative;

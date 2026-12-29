@@ -37,25 +37,25 @@ export const BOARD_NODES = [
   // Left edge (top -> bottom)
   { id: 11, x: 19.8, y: 30.8, type: 'normal', label: '11' },
   { id: 12, x: 18.0, y: 38.0, type: 'normal', label: '12' },
-  { id: 13, x: 15.8, y: 46.2, type: 'normal', label: '13' },
-  { id: 14, x: 13.4, y: 55.8, type: 'normal', label: '14' },
-  { id: 15, x: 11.9, y: 71.5, type: 'corner', label: '모서리' },
+  { id: 13, x: 16.6, y: 46.2, type: 'normal', label: '13' },
+  { id: 14, x: 14.7, y: 55.8, type: 'normal', label: '14' },
+  { id: 15, x: 11.4, y: 71.2, type: 'corner', label: '모서리' },
   // Bottom edge (left -> right)
-  { id: 16, x: 24.7, y: 72.5, type: 'normal', label: '16' },
-  { id: 17, x: 34.4, y: 72.5, type: 'normal', label: '17' },
-  { id: 18, x: 44.1, y: 72.5, type: 'normal', label: '18' },
-  { id: 19, x: 54.0, y: 72.5, type: 'normal', label: '19' },
+  { id: 16, x: 24.4, y: 72.4, type: 'normal', label: '16' },
+  { id: 17, x: 34.2, y: 72.4, type: 'normal', label: '17' },
+  { id: 18, x: 44.0, y: 72.4, type: 'normal', label: '18' },
+  { id: 19, x: 53.9, y: 72.4, type: 'normal', label: '19' },
   // Diagonal 1: 5 -> 20 -> 21 -> 22 -> 23 -> 24 -> 15
   { id: 20, x: 48.8, y: 29.5, type: 'diag',   label: '20' },
   { id: 21, x: 43.7, y: 35.4, type: 'diag',   label: '21' },
   { id: 22, x: 38.2, y: 41.8, type: 'center', label: '방' },
-  { id: 23, x: 32.1, y: 49.0, type: 'diag',   label: '23' },
+  { id: 23, x: 32.5, y: 49.0, type: 'diag',   label: '23' },
   { id: 24, x: 24.4, y: 58.0, type: 'diag',   label: '24' },
   // Diagonal 2: 10 -> 25 -> 26 -> 22 -> 27 -> 28 -> 0
   { id: 25, x: 27.2, y: 29.5, type: 'diag',   label: '25' },
   { id: 26, x: 32.6, y: 35.4, type: 'diag',   label: '26' },
   { id: 27, x: 44.4, y: 49.0, type: 'diag',   label: '27' },
-  { id: 28, x: 52.3, y: 58.0, type: 'diag',   label: '28' },
+  { id: 28, x: 53.5, y: 58.0, type: 'diag',   label: '28' },
 ];
 
 export const BOARD_EDGES = [
