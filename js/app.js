@@ -42,20 +42,64 @@ document.addEventListener('keydown', (event) => {
 document.documentElement.setAttribute('data-theme', 'dark');
 
 /* =========================================================
-   3. Sound Toggle
+   3. Sound & BGM Volume Controls
    ========================================================= */
 const muteBtn = document.getElementById('btn-mute');
 const muteIcon = document.getElementById('icon-mute');
+const bgmToggleBtn = document.getElementById('btn-bgm-toggle');
+const bgmIcon = document.getElementById('icon-bgm');
+const bgmSlider = document.getElementById('bgm-volume-slider');
+const bgmValueEl = document.getElementById('bgm-volume-value');
+
+let lastNonZeroBgmVolume = sound.bgmVolume > 0 ? sound.bgmVolume : 0.45;
+
+function syncBgmControl() {
+  const effectivePct = sound.muted ? 0 : Math.round(sound.bgmVolume * 100);
+  bgmSlider.value = String(effectivePct);
+  bgmSlider.style.setProperty('--bgm-pct', `${effectivePct}%`);
+  bgmValueEl.textContent = `${effectivePct}%`;
+  const isOff = effectivePct === 0;
+  bgmIcon.textContent = isOff ? 'music_off' : 'music_note';
+  bgmToggleBtn.classList.toggle('is-off', isOff);
+}
 
 function syncMuteIcon() {
   muteIcon.textContent = sound.muted ? 'volume_off' : 'volume_up';
+  syncBgmControl();
 }
 syncMuteIcon();
 
 muteBtn.addEventListener('click', () => {
   const muted = sound.toggleMute();
   syncMuteIcon();
-  showToast(muted ? '효과음을 껐습니다.' : '효과음을 켰습니다.', 'info', muted ? 'volume_off' : 'volume_up');
+  showToast(muted ? '전체 사운드를 껐습니다.' : '전체 사운드를 켰습니다.', 'info', muted ? 'volume_off' : 'volume_up');
+});
+
+bgmSlider.addEventListener('input', (e) => {
+  const vol = Number(e.target.value) / 100;
+  if (vol > 0) {
+    lastNonZeroBgmVolume = vol;
+    if (sound.muted) {
+      sound.toggleMute();
+    }
+  }
+  sound.setBgmVolume(vol);
+  syncMuteIcon();
+});
+
+bgmToggleBtn.addEventListener('click', () => {
+  if (sound.muted) {
+    sound.toggleMute();
+    if (sound.bgmVolume <= 0) {
+      sound.setBgmVolume(lastNonZeroBgmVolume);
+    }
+  } else if (sound.bgmVolume > 0) {
+    lastNonZeroBgmVolume = sound.bgmVolume;
+    sound.setBgmVolume(0);
+  } else {
+    sound.setBgmVolume(lastNonZeroBgmVolume);
+  }
+  syncMuteIcon();
 });
 
 /* =========================================================
@@ -181,11 +225,22 @@ const screens = {
 const headerModeBadge = document.getElementById('header-mode-badge');
 
 let currentScreen = 'intro';
+
+function syncBgmForScreen(name = currentScreen) {
+  if (name === 'game') {
+    const mode = engine?.mode || setupState.mode;
+    sound.playBgm(mode === 'hardcore' ? 'hardcore' : 'normal');
+  } else {
+    sound.playBgm('lobby');
+  }
+}
+
 function switchScreen(name) {
   currentScreen = name;
   Object.entries(screens).forEach(([k, el]) => {
     el.classList.toggle('active', k === name);
   });
+  syncBgmForScreen(name);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -1272,5 +1327,49 @@ function renderLogList() {
     .join('');
 }
 
-// Initial setup render
+// Initial setup render & lobby BGM
 renderSetupScreen();
+syncBgmForScreen('intro');
+
+/* =========================================================
+   13. PWA Service Worker Registration & Install Prompt
+   ========================================================= */
+if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // Ignore registration errors in unsupported/restricted environments
+    });
+  });
+}
+
+const installPwaBtn = document.getElementById('btn-install-pwa');
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (installPwaBtn) {
+    installPwaBtn.style.display = 'inline-flex';
+  }
+});
+
+if (installPwaBtn) {
+  installPwaBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installPwaBtn.style.display = 'none';
+    if (outcome === 'accepted') {
+      showToast('앱 설치를 시작합니다!', 'success', 'install_mobile');
+    }
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (installPwaBtn) {
+    installPwaBtn.style.display = 'none';
+  }
+  showToast('귀신 윷놀이 앱이 설치되었습니다!', 'success', 'check_circle');
+});

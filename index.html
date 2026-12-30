@@ -5,7 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="description" content="일반 모드와 도깨비2·구미호2·저승사자2·처녀귀신2 하드코어 스킬이 펼쳐지는 2~4인 로컬 윷놀이 게임" />
   <title>귀신 윷놀이: 이승과 저승</title>
-  <link rel="icon" type="image/webp" href="assets/characters/dokkaebi2.webp" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="귀신 윷놀이" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,10 +32,29 @@
     </div>
 
     <div class="header-actions">
+      <div class="bgm-control" title="배경음악 볼륨 조절">
+        <button type="button" class="bgm-toggle-btn" id="btn-bgm-toggle" aria-label="배경음악 켜기/끄기">
+          <span class="material-symbols-rounded" id="icon-bgm">music_note</span>
+        </button>
+        <input
+          type="range"
+          class="bgm-slider"
+          id="bgm-volume-slider"
+          min="0"
+          max="100"
+          step="1"
+          value="45"
+          aria-label="배경음악 볼륨"
+        />
+        <span class="bgm-value" id="bgm-volume-value">45%</span>
+      </div>
+      <button class="btn btn-icon" id="btn-install-pwa" title="앱 설치하기" aria-label="앱 설치하기" style="display: none;">
+        <span class="material-symbols-rounded">install_mobile</span>
+      </button>
       <button class="btn btn-icon" id="btn-rules" title="게임 규칙 및 하드코어 스킬" aria-label="게임 규칙">
         <span class="material-symbols-rounded">menu_book</span>
       </button>
-      <button class="btn btn-icon" id="btn-mute" title="효과음 켜기/끄기" aria-label="효과음 토글">
+      <button class="btn btn-icon" id="btn-mute" title="전체 사운드 켜기/끄기" aria-label="전체 사운드 토글">
         <span class="material-symbols-rounded" id="icon-mute">volume_up</span>
       </button>
     </div>

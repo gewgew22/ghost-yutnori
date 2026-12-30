@@ -1,9 +1,41 @@
-// Lightweight Web Audio API Synthesizer for Yutnori SFX
+// Lightweight Web Audio API Synthesizer for Yutnori SFX + HTMLAudio BGM Controller
+
+const BGM_TRACKS = {
+  lobby: 'assets/bgm/lobby.mp3',
+  normal: 'assets/bgm/normal.mp3',
+  hardcore: 'assets/bgm/hardcore.mp3',
+};
+
+const BGM_VOLUME_KEY = 'yutnori_bgm_volume';
 
 class SoundManager {
   constructor() {
     this.ctx = null;
     this.muted = localStorage.getItem('yutnori_muted') === 'true';
+
+    const rawVol = localStorage.getItem(BGM_VOLUME_KEY);
+    const savedVol = rawVol !== null ? Number(rawVol) : NaN;
+    this.bgmVolume = Number.isFinite(savedVol) && savedVol >= 0 && savedVol <= 1 ? savedVol : 0.45;
+    this.currentBgmKey = null;
+    this.bgmAudio = new Audio();
+    this.bgmAudio.loop = true;
+    this.bgmAudio.preload = 'auto';
+    this.bgmAudio.volume = this.muted ? 0 : this.bgmVolume;
+
+    this._unlockBound = false;
+    this._setupAutoplayUnlock();
+  }
+
+  _setupAutoplayUnlock() {
+    if (this._unlockBound || typeof window === 'undefined') return;
+    this._unlockBound = true;
+    const unlock = () => {
+      if (this.currentBgmKey && !this.muted && this.bgmVolume > 0 && this.bgmAudio.paused) {
+        this.bgmAudio.play().catch(() => {});
+      }
+    };
+    window.addEventListener('pointerdown', unlock, { passive: true });
+    window.addEventListener('keydown', unlock, { passive: true });
   }
 
   _ensureCtx() {
@@ -19,9 +51,56 @@ class SoundManager {
     return this.ctx;
   }
 
+  playBgm(trackKey) {
+    const src = BGM_TRACKS[trackKey];
+    if (!src) return;
+
+    const isSameTrack = this.currentBgmKey === trackKey;
+    this.currentBgmKey = trackKey;
+    this.bgmAudio.volume = this.muted ? 0 : this.bgmVolume;
+
+    if (!isSameTrack) {
+      this.bgmAudio.pause();
+      this.bgmAudio.src = src;
+      this.bgmAudio.currentTime = 0;
+    }
+
+    if (this.muted || this.bgmVolume <= 0) {
+      this.bgmAudio.pause();
+      return;
+    }
+
+    if (this.bgmAudio.paused) {
+      this.bgmAudio.play().catch(() => {
+        // Blocked by autoplay policy; will resume on first user interaction
+      });
+    }
+  }
+
+  setBgmVolume(vol) {
+    const clamped = Math.max(0, Math.min(1, Number(vol) || 0));
+    this.bgmVolume = clamped;
+    localStorage.setItem(BGM_VOLUME_KEY, String(clamped));
+    this.bgmAudio.volume = this.muted ? 0 : this.bgmVolume;
+
+    if (this.bgmVolume <= 0 || this.muted) {
+      this.bgmAudio.pause();
+    } else if (this.currentBgmKey && this.bgmAudio.paused) {
+      this.bgmAudio.play().catch(() => {});
+    }
+    return this.bgmVolume;
+  }
+
   toggleMute() {
     this.muted = !this.muted;
     localStorage.setItem('yutnori_muted', String(this.muted));
+    this.bgmAudio.volume = this.muted ? 0 : this.bgmVolume;
+
+    if (this.muted) {
+      this.bgmAudio.pause();
+    } else if (this.currentBgmKey && this.bgmVolume > 0) {
+      this.bgmAudio.play().catch(() => {});
+    }
     return this.muted;
   }
 

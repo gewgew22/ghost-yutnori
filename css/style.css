@@ -137,7 +137,119 @@ html, body {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+}
+
+.bgm-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 10px 0 6px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.bgm-control:hover {
+  border-color: var(--primary);
+}
+
+.bgm-toggle-btn {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent-1);
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.bgm-toggle-btn:hover {
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.bgm-toggle-btn.is-off {
+  color: var(--text-muted);
+}
+
+.bgm-toggle-btn .material-symbols-rounded {
+  font-size: 18px;
+}
+
+.bgm-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 84px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--primary) 0%,
+    var(--accent-1) var(--bgm-pct, 45%),
+    var(--surface-muted) var(--bgm-pct, 45%),
+    var(--surface-muted) 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.bgm-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #F8FAFC;
+  border: 2px solid var(--primary);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+  transition: transform var(--transition);
+}
+
+.bgm-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+.bgm-slider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #F8FAFC;
+  border: 2px solid var(--primary);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+  transition: transform var(--transition);
+}
+
+.bgm-value {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  min-width: 30px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .brand-title {
+    font-size: 0.84rem;
+  }
+  .brand-badge {
+    display: none;
+  }
+  .bgm-control {
+    padding: 0 8px 0 5px;
+    gap: 5px;
+  }
+  .bgm-slider {
+    width: 60px;
+  }
+  .bgm-value {
+    display: none;
+  }
 }
 
 /* =========================================================
